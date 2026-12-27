@@ -20,7 +20,7 @@ packages = ["src/outrigger"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 120
+line-length = 140
 target-version = "py39"
 
 [tool.ruff.lint]
