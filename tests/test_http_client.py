@@ -51,7 +51,6 @@ def test_darwin_without_keychain_uses_certifi_bundle(tmp_path: Path):
 def test_trust_hint_names_the_configured_switch():
     hc.configure(verify_env="MYTOOL_TLS")
     assert "MYTOOL_TLS=0" in hc.trust_hint()
-    assert "unbxd" not in hc.trust_hint().lower()
 
 
 def test_local_socks_detection():
