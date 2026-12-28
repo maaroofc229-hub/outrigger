@@ -11,6 +11,8 @@ requires-python = ">=3.9"
 dependencies = []
 
 [project.optional-dependencies]
+# The journal of what ran and what changed. Optional: it pulls in agentboard, typer and rich.
+journal = ["opsjournal @ git+https://github.com/maaroofc229-hub/opsjournal.git@v0.1.0"]
 dev = ["pytest", "ruff"]
 
 [tool.hatch.build.targets.wheel]

@@ -13,6 +13,13 @@ including the bookkeeping paths and key hosts that request_log needs (see `reque
 
     uv pip install git+https://github.com/maaroofc229-hub/outrigger
 
+## Journal
+
+The journal of what ran and what changed is `opsjournal`, not part of this package. Install it with the
+`journal` extra and use it directly:
+
+    uv pip install "outrigger[journal] @ git+https://github.com/maaroofc229-hub/outrigger"
+
 ## Test
 
     uv run --with pytest --with ruff python -m pytest -q
