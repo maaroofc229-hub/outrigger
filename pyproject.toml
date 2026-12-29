@@ -4,11 +4,11 @@ build-backend = "hatchling.build"
 
 [project]
 name = "outrigger"
-version = "0.1.4"
+version = "0.1.5"
 description = "A generic runtime for ops commands that run against remote systems."
 readme = "README.md"
 requires-python = ">=3.9"
-dependencies = []
+dependencies = ["pyyaml"]  # the manifest diff reads and writes YAML
 
 [project.optional-dependencies]
 # The journal of what ran and what changed. Optional: it pulls in agentboard, typer and rich.
