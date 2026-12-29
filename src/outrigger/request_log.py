@@ -38,11 +38,16 @@ class Settings:
 
     prog = "command"  # the tool's name, for the Markdown note's heading
     cache_buster_param: Optional[str] = None  # a query parameter the tool adds to defeat caches; left out of the printed URL
-    cache_dirs: tuple = ()  # answer caches: a dry run's write to one is dropped, so no stub is cached
-    writable_dirs: tuple = ()  # the tool's own bookkeeping (a journal): written even in a dry run
+    # Paths, or callables returning a path (or None): answer caches, whose dry-run writes are dropped, and the tool's
+    # own bookkeeping (a journal), which a dry run may write.
+    cache_dirs: tuple = ()
+    writable_dirs: tuple = ()
     key_hosts: tuple = ()  # hosts whose URL path carries an API key, masked in printed commands
     remote_mark = "REMOTE-HTTP "  # prefix of a line a remote script prints for each request it made
-    setup_lines: tuple = ()  # shell lines the note tells the reader to run first, when HTTP requests were made
+    # Shell lines the note tells the reader to run first when HTTP requests were made: a tuple, or a callable that
+    # takes the command's argv and returns one.
+    setup_lines: Any = ()
+    setup_heading = "Run these first (the hosts may answer only through a tunnel or proxy):"
 
 
 settings = Settings()
@@ -122,19 +127,30 @@ def _under(path: Any, roots: list) -> bool:
     return any(target == r or r in target.parents for r in roots)
 
 
-def _is_cache(path: Any) -> bool:
-    """A cache of fetched answers (see Settings.cache_dirs): a dry run's write to it is dropped, so no stub is cached."""
+def _resolved(entries: tuple) -> list:
+    """Settings' path entries as Paths: a callable is called (an entry that raises or gives None is skipped)."""
     from pathlib import Path
 
-    return _under(path, [Path(d) for d in settings.cache_dirs])
+    out = []
+    for entry in entries:
+        try:
+            value = entry() if callable(entry) else entry
+        except Exception:  # the value is unknown (say, a journal not set up): that entry is skipped
+            continue
+        if value:
+            out.append(Path(value))
+    return out
+
+
+def _is_cache(path: Any) -> bool:
+    """A cache of fetched answers (see Settings.cache_dirs): a dry run's write to it is dropped, so no stub is cached."""
+    return _under(path, _resolved(settings.cache_dirs))
 
 
 def _writable_in_dry_run(path: Any) -> bool:
     """The tool's own bookkeeping (Settings.writable_dirs, a journal) may be written in a dry run. Everything else is
     the command's output, and is not written."""
-    from pathlib import Path
-
-    return _under(path, [Path(d) for d in settings.writable_dirs])
+    return _under(path, _resolved(settings.writable_dirs))
 
 
 def _guard_write(path: Any) -> None:
@@ -484,9 +500,9 @@ def export_markdown(argv: list[str]) -> str:
     out = [f"# {settings.prog} {shlex.join(redact_argv(argv))}", "",
            f"Made with `{settings.prog} --show-request`. Secrets are masked; the text after `#` on each line is what the "
            "server answered.", ""]
-    if settings.setup_lines and any(r["kind"] == "http" for r in recorded):
-        out += ["Run these first (the hosts may answer only through a tunnel or proxy):", "", "```bash",
-                *settings.setup_lines, "```", ""]
+    setup = settings.setup_lines(argv) if callable(settings.setup_lines) else list(settings.setup_lines)
+    if setup and any(r["kind"] == "http" for r in recorded):
+        out += [settings.setup_heading, "", "```bash", *setup, "```", ""]
     if body:
         out += ["Requests and commands, in order:", "", "```bash", *body, "```", ""]
     else:

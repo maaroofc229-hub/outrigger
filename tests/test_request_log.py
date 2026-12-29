@@ -138,3 +138,35 @@ def test_remote_lines_are_removed_and_recorded_with_configured_mark():
 def test_unknown_setting_is_rejected():
     with pytest.raises(TypeError):
         rl.configure(no_such_setting=1)
+
+
+def test_callable_paths_are_resolved_and_failures_skipped(tmp_path: Path):
+    book = tmp_path / "book"
+    book.mkdir()
+    rl.configure(writable_dirs=[lambda: book, lambda: None, lambda: 1 / 0])
+    with rl.dry_run():
+        with open(book / "ok.txt", "w") as f:
+            f.write("x")
+    assert (book / "ok.txt").read_text() == "x"
+
+
+def test_setup_lines_can_depend_on_the_command(tmp_path: Path):
+    rl.configure(prog="mytool", setup_lines=lambda argv: [f"mytool connect {argv[-1]}"])
+    token = rl._recorded.set([])
+    try:
+        rl.record("GET", "https://api.example.com/x", {})
+        note = rl.export_markdown(["status", "prod"])
+    finally:
+        rl._recorded.reset(token)
+    assert "mytool connect prod" in note
+
+
+def test_setup_heading_is_configurable():
+    rl.configure(prog="mytool", setup_lines=["mytool connect"], setup_heading="Open the tunnel first:")
+    token = rl._recorded.set([])
+    try:
+        rl.record("GET", "https://api.example.com/x", {})
+        note = rl.export_markdown(["status"])
+    finally:
+        rl._recorded.reset(token)
+    assert "Open the tunnel first:" in note
