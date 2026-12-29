@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "outrigger"
-version = "0.1.0"
+version = "0.1.1"
 description = "A generic runtime for ops commands that run against remote systems."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -14,6 +14,9 @@ dependencies = []
 # The journal of what ran and what changed. Optional: it pulls in agentboard, typer and rich.
 journal = ["opsjournal @ git+https://github.com/maaroofc229-hub/opsjournal.git@v0.1.0"]
 dev = ["pytest", "ruff"]
+
+[tool.hatch.metadata]
+allow-direct-references = true  # the journal extra names opsjournal by its git URL
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/outrigger"]
