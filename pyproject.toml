@@ -4,16 +4,16 @@ build-backend = "hatchling.build"
 
 [project]
 name = "outrigger"
-version = "0.1.12"
+version = "0.1.13"
 description = "A generic runtime for ops commands that run against remote systems."
 readme = "README.md"
 requires-python = ">=3.9"
-dependencies = ["pyyaml"]  # the manifest diff reads and writes YAML
+dependencies = ["pyyaml", "requests"]  # the manifest diff reads and writes YAML; the HTTP modules use requests
 
 [project.optional-dependencies]
 # The journal of what ran and what changed. Optional: it pulls in agentboard, typer and rich.
 journal = ["opsjournal @ git+https://github.com/maaroofc229-hub/opsjournal.git@v0.1.0"]
-dev = ["pytest", "ruff", "requests", "certifi"]  # the HTTP module imports both; the runtime leaves them to the caller
+dev = ["pytest", "ruff", "certifi"]
 
 [tool.hatch.metadata]
 allow-direct-references = true  # the journal extra names opsjournal by its git URL
