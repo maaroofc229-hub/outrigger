@@ -1,4 +1,4 @@
-"""kubectl through a shell: the command builders and parsers the Unbxd tool uses, with nothing Unbxd in them.
+"""kubectl through a shell: the command builders and parsers a CLI uses, with no site or product names in them.
 
 The functions here build shell text (kubectl, jsonpath, a helper script) and parse what it prints. They do not run
 anything, and they do not know which clusters exist: a caller passes the namespace, the deployment, the cluster's
@@ -320,7 +320,7 @@ def parse_health(output: str, region: str) -> list[dict]:
 class Settings:
     """What the caller tells this module about itself. The defaults are kubectl's own and name nothing outside."""
 
-    tool = "k8s"  # the command that prints the messages, e.g. "unbxd"
+    tool = "k8s"  # the command that prints the messages, e.g. "mytool"
     default_namespace = "default"  # used when a command is given no namespace
     default_timeout = "5m"  # rollout wait when none is given
     marker_prefix = "__K8S"  # markers in remote output: {prefix}_JSON_BEGIN__ and so on
