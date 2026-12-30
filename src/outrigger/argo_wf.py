@@ -88,7 +88,7 @@ else:
             if value == mval:
                 name = cand; break
             if value is not None:
-                exclude.add(cand)  # another run's workflow: never this one
+                exclude.add(cand)  # another site's or another upload's workflow: never this one
         if not name: time.sleep(3)
     print("watching", name or "(none appeared)", flush=True)
     seen, w, reached = set(), None, None
